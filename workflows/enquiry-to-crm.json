@@ -1,4 +1,5 @@
 {
+  "id": "r3WFyNJ0NOy1CQZN",
   "name": "Enquiry to CRM (demo)",
   "nodes": [
     {
@@ -110,7 +111,7 @@
       "typeVersion": 2.1,
       "position": [900, 320],
       "credentials": {
-        "smtp": { "id": "REPLACE_AFTER_IMPORT", "name": "Mailpit SMTP" }
+        "smtp": { "id": "mailpitSmtp0001", "name": "Mailpit SMTP" }
       }
     },
     {
