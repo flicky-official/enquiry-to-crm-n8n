@@ -3,13 +3,16 @@
   <desc id="d">A web form posts to an n8n webhook. A honeypot check and validation come first, then an email is sent to Mailpit and a 200 response returned. After the response, the CRM is searched by email and a person is created if missing. The CRM steps continue on error.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#00F59B"/>
+      <path d="M0,0 L10,5 L0,10 z" fill="#6fe3f5"/>
+    </marker>
+    <marker id="arrow-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#f5f7fa" fill-opacity="0.4"/>
     </marker>
   </defs>
 
-  <rect x="0" y="0" width="900" height="380" rx="16" ry="16" fill="#0A0D10"/>
+  <rect x="0" y="0" width="900" height="380" rx="16" ry="16" fill="#050505"/>
 
-  <g fill="#0A0D10" stroke="#00F59B" stroke-width="1.5">
+  <g fill="#101318" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1">
     <rect x="30" y="60" width="120" height="60" rx="8"/>
     <rect x="190" y="60" width="120" height="60" rx="8"/>
     <rect x="350" y="60" width="120" height="60" rx="8"/>
@@ -20,13 +23,13 @@
     <rect x="690" y="295" width="165" height="48" rx="8"/>
   </g>
 
-  <g fill="#0A0D10" stroke="#00F59B" stroke-width="1.5" stroke-dasharray="6 4">
+  <g fill="#101318" stroke="#f5f7fa" stroke-opacity="0.4" stroke-width="1" stroke-dasharray="6 4">
     <rect x="340" y="170" width="140" height="60" rx="8"/>
     <rect x="500" y="170" width="140" height="60" rx="8"/>
-    <rect x="460" y="265" width="410" height="95" rx="10"/>
   </g>
+  <rect x="460" y="265" width="410" height="95" rx="10" fill="none" stroke="#f5f7fa" stroke-opacity="0.4" stroke-width="1" stroke-dasharray="6 4"/>
 
-  <g stroke="#00F59B" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+  <g stroke="#6fe3f5" stroke-width="1" fill="none" marker-end="url(#arrow)">
     <line x1="150" y1="90" x2="188" y2="90"/>
     <line x1="310" y1="90" x2="348" y2="90"/>
     <line x1="470" y1="90" x2="508" y2="90"/>
@@ -35,12 +38,12 @@
     <line x1="770" y1="230" x2="770" y2="293"/>
     <line x1="690" y1="319" x2="647" y2="319"/>
   </g>
-  <g stroke="#00F59B" stroke-width="1.5" fill="none" stroke-dasharray="6 4" marker-end="url(#arrow)">
+  <g stroke="#f5f7fa" stroke-opacity="0.4" stroke-width="1" fill="none" stroke-dasharray="6 4" marker-end="url(#arrow-dim)">
     <line x1="410" y1="120" x2="410" y2="168"/>
     <line x1="570" y1="120" x2="570" y2="168"/>
   </g>
 
-  <g font-size="13" font-weight="bold" fill="#00F59B" text-anchor="middle">
+  <g font-size="12" font-weight="bold" fill="#f5f7fa" text-anchor="middle" letter-spacing="1.7" style="text-transform:uppercase">
     <text x="90" y="85">Web form</text>
     <text x="250" y="85">Webhook</text>
     <text x="410" y="85">Honeypot?</text>
@@ -53,7 +56,7 @@
     <text x="772" y="316">CRM find</text>
   </g>
 
-  <g font-size="10" fill="#00B36F" text-anchor="middle">
+  <g font-size="9" fill="#6fe3f5" text-anchor="middle" letter-spacing="1.3" style="text-transform:uppercase">
     <text x="90" y="103">POST JSON</text>
     <text x="250" y="103">n8n webhook</text>
     <text x="410" y="103">_gotcha filled</text>
@@ -66,7 +69,7 @@
     <text x="772" y="333">GET /people?email=</text>
   </g>
 
-  <g font-size="10" fill="#00B36F">
+  <g font-size="9" fill="#6fe3f5" letter-spacing="1.3" style="text-transform:uppercase">
     <text x="490" y="82" text-anchor="middle">no</text>
     <text x="650" y="82" text-anchor="middle">valid</text>
     <text x="418" y="148">yes</text>
@@ -74,10 +77,10 @@
     <text x="474" y="282">continues on error</text>
   </g>
 
-  <g font-size="10" fill="#00B36F">
-    <line x1="30" y1="300" x2="70" y2="300" stroke="#00F59B" stroke-width="1.5"/>
+  <g font-size="9" fill="#6fe3f5" letter-spacing="1.3" style="text-transform:uppercase">
+    <line x1="30" y1="300" x2="70" y2="300" stroke="#6fe3f5" stroke-width="1"/>
     <text x="80" y="304">main path</text>
-    <line x1="30" y1="322" x2="70" y2="322" stroke="#00F59B" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <line x1="30" y1="322" x2="70" y2="322" stroke="#f5f7fa" stroke-opacity="0.4" stroke-width="1" stroke-dasharray="6 4"/>
     <text x="80" y="326">failure or optional path</text>
   </g>
 </svg>

@@ -1,5 +1,7 @@
 # enquiry-to-crm-n8n
 
+![License: MIT](https://img.shields.io/badge/license-MIT-6fe3f5?style=flat-square&labelColor=101318)
+
 A runnable demo of web form -> n8n workflow -> CRM -> email alert, using fake data only.
 
 ## Architecture
