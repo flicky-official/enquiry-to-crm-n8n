@@ -1,42 +1,44 @@
 PASTE BLOCK
 Goal: public demo of web form -> n8n workflow -> mock CRM -> email alert (Mailpit), fake data only.
-Built: compose file, mock CRM, hand-written workflow JSON, curl examples, demo form, README, MIT licence.
-Checked: workflow JSON parses (11 nodes); server.py parses. Nothing has been run or imported.
-Next: run docker compose, import the workflow, create the SMTP credential, test the four curl cases.
-Unsure: image tags (n8n 2.48.8, mailpit v1.21.8), $env access in n8n expressions, node parameters.
+Works (tested locally, once): valid 200 + email + CRM person; duplicate keeps one person; honeypot 200 with no email; bad email 400; CRM stopped still gives 200 + email.
+Setup is done by CLI (import credential, import workflow, publish); steps are in the README.
+Not tested: malformed phone, missing firstName/privacy 400s, the demo form from file://, concurrent submits.
+Next: test those remaining cases, then run review.
 
 # HANDOFF
 
 ## Goal
 Runnable demo of form -> n8n -> CRM -> email alert. No real names, hosts or keys.
 
-## Done (VERIFIED)
-- Files created and committed (4 commits).
-- workflows/enquiry-to-crm.json parses as JSON, 11 nodes.
-- mock-crm/server.py has valid syntax (44 lines).
-- Repo search found no client names, secrets or personal emails. IP matches are loopback/0.0.0.0 only.
+## Done (VERIFIED this session, local stack only)
+- Stack up: n8n 2.48.8, Mailpit v1.21.8, mock CRM (host port 3100).
+- SMTP credential imported (id mailpitSmtp0001); workflow imported and published via CLI.
+- Valid 200, mail 1, CRM 1. Duplicate 200, mail 2, CRM 1. Honeypot 200, no change. Invalid email 400, no change.
+- Valid again: mail 3, CRM 1. CRM stopped: 200, mail 4, CRM empty (record lost, as documented). CRM restarted.
+- Phone stored as +61412345678, marketing_opt_in true.
+- README updated with VERIFIED/UNVERIFIED labels. Branch renamed to main.
 
 ## In progress
 Nothing.
 
 ## Broken or unknown
-- UNVERIFIED: workflow import into n8n 2.48.8, end-to-end behaviour, compose start-up, image tag existence, CORS from file://.
-- UNVERIFIED: that `.env` is ignored via `git check-ignore` (output was empty in this session); `.gitignore` contains `.env`.
-- Workflow uses $env.CRM_URL, ALERT_FROM and ALERT_TO. Compose sets N8N_BLOCK_ENV_ACCESS_IN_NODE=false for that.
+- UNVERIFIED: malformed phone, missing firstName/privacy 400, absent marketing_opt_in, file:// CORS, concurrency.
+- README quickstart "3 commands" omits the import/publish step; the CLI sequence is listed right after it.
+- The local .env was created by copying .env.example (placeholders). Contents not read. Ignore status not confirmed with git check-ignore.
 
 ## Decisions and failed approaches
-- Respond to the form after the email, before CRM calls, so the CRM never blocks it.
-- SMTP credential has a placeholder ID; create it by hand after import.
-- Terminal is fish: `$?` fails; use `$status`.
+- n8n CLI (import:credentials, import:workflow, publish:workflow) needs no API key.
+- Mock CRM host port is 3100 (container 3000).
+- Terminal is fish: use $status, not $?.
 
 ## Git state
-Branch master, 4 commits, nothing pushed, no remote.
+Branch main, nothing pushed, no remote.
 
 ## How to run
-cp .env.example .env; docker compose up -d --build; then import the workflow, set SMTP, activate; sh examples/curl.sh valid
+cp .env.example .env; docker compose up -d --build; run the CLI sequence from the README; sh examples/curl.sh valid
 
 ## Exact next step
-Start the stack and import the workflow, then fix any node parameter errors n8n reports.
+Run the untested cases (malformed phone, missing fields), then update the README table.
 
 ## Do not touch
-Nothing special. Never commit .env.
+Never commit .env.
