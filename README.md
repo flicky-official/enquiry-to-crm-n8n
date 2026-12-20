@@ -26,11 +26,17 @@ docker compose up -d --build
 sh examples/curl.sh valid
 ```
 
-Then, one-off manual setup in n8n at http://localhost:5678:
-1. Create the owner account.
-2. Import `workflows/enquiry-to-crm.json`.
-3. Create an SMTP credential (host `mailpit`, port `1025`, no auth, no SSL) and select it on the "Send email alert" node.
-4. Activate the workflow.
+The workflow must be imported and published first. This is the CLI sequence used in testing (run from the repo root; no API key needed):
+
+```sh
+docker compose cp workflows/mailpit-smtp-credential.json n8n:/tmp/cred.json
+docker compose exec -T n8n n8n import:credentials --input=/tmp/cred.json
+docker compose cp workflows/enquiry-to-crm.json n8n:/tmp/wf.json
+docker compose exec -T n8n n8n import:workflow --input=/tmp/wf.json
+docker compose exec -T n8n n8n publish:workflow --id=r3WFyNJ0NOy1CQZN
+```
+
+The SMTP credential (host `mailpit`, port `1025`, no auth, no SSL) has the fixed ID `mailpitSmtp0001`, which the workflow references.
 
 View the email at http://localhost:8025 and the CRM at http://127.0.0.1:3100/people (`sh examples/curl.sh crm`). Open `examples/index.html` in a browser for a demo form.
 
@@ -55,19 +61,26 @@ View the email at http://localhost:8025 and the CRM at http://127.0.0.1:3100/peo
 
 | Claim | Status |
 |---|---|
-| `workflows/enquiry-to-crm.json` is valid JSON (11 nodes) | VERIFIED (parsed with Python) |
-| `mock-crm/server.py` has valid Python syntax | VERIFIED (parsed with `ast`) |
-| Workflow was written by hand and imports into n8n 2.48.8 | UNVERIFIED, not import-tested |
-| Workflow behaves as described end to end | UNVERIFIED, not executed |
-| docker-compose.yml starts all services; image tags exist | UNVERIFIED, not run |
-| Mock CRM endpoints work as described | UNVERIFIED, not run |
-| `$env.*` access in expressions works with the compose settings | UNVERIFIED |
-| Demo form works from `file://` (CORS) | UNVERIFIED |
+| Workflow JSON was written by hand | True (then edited only to add the credential and workflow IDs) |
+| Workflow imports into n8n 2.48.8 via CLI and publishes | VERIFIED (import and publish succeeded; webhook then answered) |
+| docker-compose starts n8n 2.48.8, Mailpit v1.21.8 and the mock CRM; tags exist | VERIFIED (containers up, Mailpit healthy) |
+| Valid enquiry: 200, one email, one CRM person | VERIFIED (once, on one machine) |
+| Duplicate submit: 200, second email, still one CRM person | VERIFIED |
+| Honeypot: 200, no email, no CRM record | VERIFIED |
+| Invalid email: 400, no email, no CRM record | VERIFIED |
+| CRM stopped: form still returns 200 and email still arrives | VERIFIED (once) |
+| Phone `0412 345 678` is stored as `+61412345678`; `marketing_opt_in` true for "yes" | VERIFIED (seen in the CRM record) |
+| Phone rejected/omitted when malformed; `marketing_opt_in` false when absent | UNVERIFIED, not run |
+| Missing `firstName` or `privacy_acknowledged` returns 400 | UNVERIFIED, not run (only the invalid email case was run) |
+| `$env.*` expressions work (ALERT_FROM/TO, CRM_URL) | VERIFIED indirectly (email sent, CRM written) |
+| Demo form works from `file://` (CORS) | UNVERIFIED, not run |
+| Behaviour under concurrent submits | UNVERIFIED, expected to be race-prone |
 
 ## Known limitations
 
-- Not import-tested or run; expect to fix node parameter details after import.
-- SMTP credential must be created by hand after import (the JSON has a placeholder ID).
+- Tested only once on a single machine; no load or timing measurements were taken.
+- The CRM-down test only shows the email and response are unaffected; the failed CRM call is not retried and the person is lost.
+- The mock CRM forgets everything on restart.
 - No authentication on the webhook or the mock CRM; local demo only.
 - No rate limiting, no CAPTCHA, no retry or dead-letter handling for CRM failures.
 - Duplicate check is a race-prone find-then-create.
