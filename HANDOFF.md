@@ -23,6 +23,7 @@ Nothing.
 
 ## Broken or unknown
 - UNVERIFIED: malformed phone, missing firstName/privacy 400, absent marketing_opt_in, file:// CORS, concurrency.
+- Architecture diagram is now docs/architecture.svg (hand-written; XML parse OK; rendered with rsvg-convert and checked by eye). The Mermaid block was removed. Not checked in GitHub's own renderer (UNVERIFIED).
 - README quickstart now says 8 commands (includes import and publish) and notes the SMTP credential file is fake/local only.
 - The local .env was created by copying .env.example (placeholders). Contents not read. Ignore status not confirmed with git check-ignore.
 

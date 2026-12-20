@@ -4,19 +4,7 @@ A runnable demo of web form -> n8n workflow -> CRM -> email alert, using fake da
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  Form[Web form] --> Webhook
-  Webhook --> Honeypot{_gotcha filled?}
-  Honeypot -- yes --> R200a[Respond 200, stop]
-  Honeypot -- no --> Validate{Valid?}
-  Validate -- no --> R400[Respond 400]
-  Validate -- yes --> Email[Send email to Mailpit]
-  Email --> R200b[Respond 200]
-  R200b --> Find[CRM: find by email]
-  Find --> Missing{Missing?}
-  Missing -- yes --> Create[CRM: create person]
-```
+![Architecture: web form to n8n webhook, honeypot check, validation, email to Mailpit, 200 response, then CRM find and create steps that continue on error](docs/architecture.svg)
 
 ## Quickstart (8 commands)
 
