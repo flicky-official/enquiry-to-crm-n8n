@@ -1,0 +1,208 @@
+{
+  "name": "Enquiry to CRM (demo)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "enquiry",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 300],
+      "webhookId": "b2000000-0000-4000-8000-000000000001"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 2 },
+          "conditions": [
+            {
+              "id": "c3000000-0000-4000-8000-000000000001",
+              "leftValue": "={{ String($json.body?._gotcha ?? '').trim() !== '' }}",
+              "rightValue": "",
+              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Honeypot filled?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+        "options": { "responseCode": 200 }
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Respond 200 (honeypot)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [460, 140]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || {};\nconst str = (v) => (v === undefined || v === null ? '' : String(v)).trim();\nconst errors = [];\n\nconst firstName = str(b.firstName);\nif (!firstName) errors.push('firstName is required');\n\nconst email = str(b.email).toLowerCase();\nif (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) errors.push('email is invalid');\n\nif (str(b.privacy_acknowledged).toLowerCase() !== 'yes') errors.push('privacy_acknowledged must be yes');\n\n// Phone: strip spaces/dashes/brackets, leading 0 -> +61, keep only if +[8-15 digits]\nlet phone = str(b.phone).replace(/[\\s\\-().]/g, '');\nif (phone.startsWith('0')) phone = '+61' + phone.slice(1);\nconst phoneOk = /^\\+\\d{8,15}$/.test(phone);\n\nconst person = {\n  firstName,\n  lastName: str(b.lastName),\n  email,\n  marketing_opt_in: str(b.marketing_opt_in).toLowerCase() === 'yes',\n  message: str(b.message)\n};\nif (phoneOk) person.phone = phone;\n\nreturn [{ json: { valid: errors.length === 0, errors, person } }];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 440]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 2 },
+          "conditions": [
+            {
+              "id": "c3000000-0000-4000-8000-000000000002",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [680, 440]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, errors: $json.errors }) }}",
+        "options": { "responseCode": 400 }
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Respond 400",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [900, 580]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.ALERT_FROM }}",
+        "toEmail": "={{ $env.ALERT_TO }}",
+        "subject": "={{ 'New enquiry from ' + $json.person.firstName + ' ' + $json.person.lastName }}",
+        "emailFormat": "text",
+        "text": "={{ 'Name: ' + $json.person.firstName + ' ' + $json.person.lastName + '\\nEmail: ' + $json.person.email + '\\nPhone: ' + ($json.person.phone || 'n/a') + '\\nMarketing opt-in: ' + $json.person.marketing_opt_in + '\\n\\nMessage:\\n' + $json.person.message }}",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "Send email alert",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [900, 320],
+      "credentials": {
+        "smtp": { "id": "REPLACE_AFTER_IMPORT", "name": "Mailpit SMTP" }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+        "options": { "responseCode": 200 }
+      },
+      "id": "a1000000-0000-4000-8000-000000000008",
+      "name": "Respond 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1120, 320]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.CRM_URL }}/people",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "email", "value": "={{ $('Validate').item.json.person.email }}" }
+          ]
+        },
+        "options": { "timeout": 5000 }
+      },
+      "id": "a1000000-0000-4000-8000-000000000009",
+      "name": "Find person by email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1340, 320],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 2 },
+          "conditions": [
+            {
+              "id": "c3000000-0000-4000-8000-000000000003",
+              "leftValue": "={{ !$json.error && Array.isArray($json.data) && $json.data.length === 0 }}",
+              "rightValue": "",
+              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000010",
+      "name": "Person missing?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1560, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.CRM_URL }}/people",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Validate').item.json.person) }}",
+        "options": { "timeout": 5000 }
+      },
+      "id": "a1000000-0000-4000-8000-000000000011",
+      "name": "Create person",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1780, 240],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "Honeypot filled?", "type": "main", "index": 0 }]] },
+    "Honeypot filled?": {
+      "main": [
+        [{ "node": "Respond 200 (honeypot)", "type": "main", "index": 0 }],
+        [{ "node": "Validate", "type": "main", "index": 0 }]
+      ]
+    },
+    "Validate": { "main": [[{ "node": "Valid?", "type": "main", "index": 0 }]] },
+    "Valid?": {
+      "main": [
+        [{ "node": "Send email alert", "type": "main", "index": 0 }],
+        [{ "node": "Respond 400", "type": "main", "index": 0 }]
+      ]
+    },
+    "Send email alert": { "main": [[{ "node": "Respond 200", "type": "main", "index": 0 }]] },
+    "Respond 200": { "main": [[{ "node": "Find person by email", "type": "main", "index": 0 }]] },
+    "Find person by email": { "main": [[{ "node": "Person missing?", "type": "main", "index": 0 }]] },
+    "Person missing?": { "main": [[{ "node": "Create person", "type": "main", "index": 0 }], []] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false
+}
+
