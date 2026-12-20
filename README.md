@@ -32,7 +32,7 @@ Then, one-off manual setup in n8n at http://localhost:5678:
 3. Create an SMTP credential (host `mailpit`, port `1025`, no auth, no SSL) and select it on the "Send email alert" node.
 4. Activate the workflow.
 
-View the email at http://localhost:8025 and the CRM at http://127.0.0.1:3000/people (`sh examples/curl.sh crm`). Open `examples/index.html` in a browser for a demo form.
+View the email at http://localhost:8025 and the CRM at http://127.0.0.1:3100/people (`sh examples/curl.sh crm`). Open `examples/index.html` in a browser for a demo form.
 
 ## Try the failure modes
 

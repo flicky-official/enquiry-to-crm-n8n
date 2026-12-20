@@ -23,7 +23,7 @@ services:
   mock-crm:
     build: ./mock-crm
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:3100:3000"
 
   mailpit:
     image: axllent/mailpit:v1.21.8
@@ -32,4 +32,4 @@ services:
       - "127.0.0.1:1025:1025"
 
 volumes:
-  n8n_data:
+  n8n_data: {}

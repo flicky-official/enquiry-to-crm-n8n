@@ -25,7 +25,7 @@ case "$1" in
     }'
     ;;
   crm)
-    curl -s "http://127.0.0.1:3000/people"
+    curl -s "http://127.0.0.1:3100/people"
     ;;
   *)
     echo "usage: sh examples/curl.sh valid|duplicate|honeypot|invalid-email|crm"
