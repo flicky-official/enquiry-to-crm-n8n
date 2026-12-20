@@ -1,0 +1,35 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.48.8
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://localhost:5678/
+      - GENERIC_TIMEZONE=Australia/Sydney
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      - CRM_URL=http://mock-crm:3000
+      - ALERT_FROM=${ALERT_FROM}
+      - ALERT_TO=${ALERT_TO}
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      - mock-crm
+      - mailpit
+
+  mock-crm:
+    build: ./mock-crm
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  mailpit:
+    image: axllent/mailpit:v1.21.8
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+
+volumes:
+  n8n_data:
