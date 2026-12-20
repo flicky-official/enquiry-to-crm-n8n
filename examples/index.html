@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Demo enquiry form</title>
+</head>
+<body>
+  <h1>Demo enquiry form</h1>
+  <form id="f">
+    <p><label>First name <input name="firstName" required></label></p>
+    <p><label>Last name <input name="lastName"></label></p>
+    <p><label>Email <input name="email" type="email" required></label></p>
+    <p><label>Phone <input name="phone"></label></p>
+    <p><label>Message <textarea name="message"></textarea></label></p>
+    <p><label><input type="checkbox" name="privacy_acknowledged" value="yes"> I acknowledge the privacy notice</label></p>
+    <p><label><input type="checkbox" name="marketing_opt_in" value="yes"> Send me marketing (optional)</label></p>
+    <!-- Honeypot: hidden from people, bots tend to fill it -->
+    <div style="position:absolute;left:-9999px" aria-hidden="true">
+      <input name="_gotcha" tabindex="-1" autocomplete="off">
+    </div>
+    <button>Send</button>
+  </form>
+  <pre id="out"></pre>
+  <script>
+    document.getElementById('f').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target));
+      try {
+        const r = await fetch('http://localhost:5678/webhook/enquiry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        document.getElementById('out').textContent = r.status + ' ' + await r.text();
+      } catch (err) {
+        document.getElementById('out').textContent = 'Request failed: ' + err;
+      }
+    });
+  </script>
+</body>
+</html>
