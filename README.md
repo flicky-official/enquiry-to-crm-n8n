@@ -18,23 +18,33 @@ flowchart LR
   Missing -- yes --> Create[CRM: create person]
 ```
 
-## Quickstart (3 commands)
+## Quickstart (8 commands)
+
+Run from the repo root. No n8n API key is needed; the import and publish steps use the CLI inside the container.
 
 ```sh
+# 1-2: configure and start the stack
 cp .env.example .env
 docker compose up -d --build
+
+# 3-4: import the demo SMTP credential
+docker compose cp workflows/mailpit-smtp-credential.json n8n:/tmp/cred.json
+docker compose exec -T n8n n8n import:credentials --input=/tmp/cred.json
+
+# 5-6: import the workflow
+docker compose cp workflows/enquiry-to-crm.json n8n:/tmp/wf.json
+docker compose exec -T n8n n8n import:workflow --input=/tmp/wf.json
+
+# 7: publish (activate) the workflow
+docker compose exec -T n8n n8n publish:workflow --id=r3WFyNJ0NOy1CQZN
+
+# 8: send a test enquiry
 sh examples/curl.sh valid
 ```
 
-The workflow must be imported and published first. This is the CLI sequence used in testing (run from the repo root; no API key needed):
+Steps 3 to 7 were run in this order when testing. The publish command says a running n8n applies the change shortly, and in testing the webhook answered after an 8 second wait. I did not test a shorter wait (UNVERIFIED), so if step 8 fails, wait a few seconds and retry.
 
-```sh
-docker compose cp workflows/mailpit-smtp-credential.json n8n:/tmp/cred.json
-docker compose exec -T n8n n8n import:credentials --input=/tmp/cred.json
-docker compose cp workflows/enquiry-to-crm.json n8n:/tmp/wf.json
-docker compose exec -T n8n n8n import:workflow --input=/tmp/wf.json
-docker compose exec -T n8n n8n publish:workflow --id=r3WFyNJ0NOy1CQZN
-```
+**Note:** `workflows/mailpit-smtp-credential.json` is a fake, local demo credential only. It points at the Mailpit container, has an empty user and password, and is not a real secret. Do not reuse it for anything else.
 
 The SMTP credential (host `mailpit`, port `1025`, no auth, no SSL) has the fixed ID `mailpitSmtp0001`, which the workflow references.
 

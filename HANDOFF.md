@@ -23,7 +23,7 @@ Nothing.
 
 ## Broken or unknown
 - UNVERIFIED: malformed phone, missing firstName/privacy 400, absent marketing_opt_in, file:// CORS, concurrency.
-- README quickstart "3 commands" omits the import/publish step; the CLI sequence is listed right after it.
+- README quickstart now says 8 commands (includes import and publish) and notes the SMTP credential file is fake/local only.
 - The local .env was created by copying .env.example (placeholders). Contents not read. Ignore status not confirmed with git check-ignore.
 
 ## Decisions and failed approaches
